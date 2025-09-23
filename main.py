@@ -29,4 +29,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    print('hello')
+
+    controller = StudentController()
+    student_view = StudentWindow(controller)
+    student_view.show()
+    app = QApplication(sys.argv)
+    sys.exit(app.exec())
