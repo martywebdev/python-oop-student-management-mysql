@@ -11,25 +11,25 @@ class StudentController:
         return [Student(row["id"], row["name"], row["course"], row["mobile"]) for row in cursor.fetchall()]
 
     def store(self, student: Student):
-        query = "INSERT INTO students (name, course, mobile) VALUES (?, ?, ?)"
+        query = "INSERT INTO students (name, course, mobile) VALUES (%s, %s, %s)"
         self.db.execute(query, (student.name, student.course, student.mobile))
 
     def search(self, keyword: str):
-        query = "SELECT * FROM students WHERE name LIKE ?"
+        query = "SELECT * FROM students WHERE name LIKE %s"
         cursor = self.db.execute(query, (f"%{keyword}%",))
         return [Student(row["id"], row["name"], row["course"], row["mobile"]) for row in cursor.fetchall()]
 
     def show(self, student_id: int):
-        query = "SELECT * FROM students WHERE id = ?"
+        query = "SELECT * FROM students WHERE id = %s"
         cursor = self.db.execute(query, (student_id,))
         row = cursor.fetchone()
         return Student(row["id"], row["name"], row["course"], row["mobile"]) if row else None
 
     def update(self, student_id: int, student: Student):
-        query = "UPDATE students SET name = ?, course = ?, mobile = ? WHERE id = ?"
+        query = "UPDATE students SET name = %s, course = %s, mobile = %s WHERE id = %s"
         self.db.execute(query, (student.name, student.course,
                         student.mobile, student_id))
 
     def delete(self, student_id: int):
-        query = "DELETE FROM students WHERE id = ?"
+        query = "DELETE FROM students WHERE id = %s"
         self.db.execute(query, (student_id,))

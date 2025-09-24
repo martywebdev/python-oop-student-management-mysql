@@ -1,32 +1,36 @@
-import sys
-from PyQt6.QtWidgets import QApplication, QDialog
-
-from controller.student_controller import StudentController
-from controller.authentication_controller import AuthController
-from views.student.main import StudentWindow
-from views.auth.login import LoginDialog
 from database.seeder import Seeder
-
-
-def main():
-    app = QApplication(sys.argv)
-
-    # Run seeder (creates tables + default user if needed)
+# DO NON GUI TASKS BEFORE INTIALIZING QApplication
+print("Seeding database...")
+try:
     Seeder().seed()
+except Exception as e:
+    print("Exception during seeding in main.py:", e)
+    import traceback
+    traceback.print_exc()
+print("Database seeded.")
 
-    # auth flow
-    auth = AuthController()
-    login = LoginDialog(auth)
+from PyQt6.QtWidgets import QApplication, QDialog
+import sys
+from controller.authentication_controller import AuthController
+from views.auth.login import LoginDialog
+from controller.student_controller import StudentController
+from views.student.main import StudentWindow
 
-    if login.exec() == QDialog.DialogCode.Accepted and login.success:
-        controller = StudentController()
-        student_view = StudentWindow(controller)
-        student_view.show()
-        sys.exit(app.exec())
-    else:
-        print("Login failed or cancelled")
-        sys.exit(0)
+print("Creating QApplication...")
+app = QApplication(sys.argv)
+print("QApplication created.")
 
-
-if __name__ == "__main__":
-    main()
+print("Starting authentication...")
+auth = AuthController()
+login = LoginDialog(auth)
+print("Showing login dialog...")
+if login.exec() == QDialog.DialogCode.Accepted and login.success:
+    print("Login successful.")
+    controller = StudentController()
+    student_view = StudentWindow(controller)
+    student_view.show()
+    print("Student window shown. Entering app event loop.")
+    sys.exit(app.exec())
+else:
+    print("Login failed or cancelled")
+    sys.exit(0)

@@ -8,11 +8,11 @@ class AuthController:
 
     def register(self, username: str, password: str):
         password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-        query = "INSERT INTO users (username, password_hash) VALUES (?, ?)"
+        query = "INSERT INTO users (username, password) VALUES (%s, %s)"
         self.db.execute(query, (username, password_hash))
 
     def login(self, username: str, password: str) -> bool:
-        query = "SELECT * FROM users WHERE username = ?"
+        query = "SELECT * FROM users WHERE username = %s"
         cursor = self.db.execute(query, (username,))
         row = cursor.fetchone()
         if row and bcrypt.checkpw(password.encode("utf-8"), row["password"].encode("utf-8")):
