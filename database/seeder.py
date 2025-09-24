@@ -34,7 +34,7 @@ class Seeder:
             password = "admin123"
             password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
             self.db.execute(
-                "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                "INSERT INTO users (username, password) VALUES (?, ?)",
                 (username, password_hash),
             )
             print(f"✅ Seeded default user: {username}/{password}")
